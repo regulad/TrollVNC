@@ -2,6 +2,14 @@
 
 set -e
 
+# Ensure the LaunchDaemon plist is not world-writable. launchd refuses to load a
+# daemon plist with loose permissions ("Path had bad ownership/permissions"), and
+# some build hosts (e.g. Windows/DrvFs under WSL) stage every file as 0777.
+SERV_PLIST="$THEOS_STAGING_DIR/Library/LaunchDaemons/com.82flex.trollvnc.plist"
+if [ -f "$SERV_PLIST" ]; then
+    chmod 0644 "$SERV_PLIST"
+fi
+
 if [ "$THEOS_PACKAGE_SCHEME" = "rootless" ]; then
     /usr/libexec/PlistBuddy -c 'Set :ProgramArguments:0 /var/jb/usr/bin/trollvncserver' "$THEOS_STAGING_DIR/Library/LaunchDaemons/com.82flex.trollvnc.plist"
     /usr/libexec/PlistBuddy -c 'Set :StandardOutPath /var/jb/tmp/trollvnc-stdout.log' "$THEOS_STAGING_DIR/Library/LaunchDaemons/com.82flex.trollvnc.plist"
